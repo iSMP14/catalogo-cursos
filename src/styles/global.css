@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+
+@theme static {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Toda la paleta, con nombre según su función: light-dark(claro, oscuro). */
+  --color-fondo: light-dark(#f8fafc, #0f172a);
+  --color-superficie: light-dark(#ffffff, #1e293b);
+  --color-texto: light-dark(#0f172a, #f8fafc);
+  /* También el borde de los campos: "borde" es demasiado tenue. */
+  --color-secundario: light-dark(#475569, #a9b6c8);
+  --color-primario: light-dark(#2563eb, #60a5fa);
+  --color-borde: light-dark(#e2e8f0, #334155);
+  /* El acento va siempre de fondo con "sobre-acento" encima; es igual en los dos modos. */
+  --color-acento: #10b981;
+  --color-sobre-acento: #0f172a;
+}
+
+@layer base {
+  /* Sin elección guardada, manda el modo del dispositivo. */
+  html {
+    color-scheme: light dark;
+  }
+  html[data-tema='claro'] {
+    color-scheme: light;
+  }
+  html[data-tema='oscuro'] {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-fondo text-texto font-sans text-[1.0625rem] leading-relaxed;
+  }
+  h1, h2, h3 {
+    @apply text-balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primario);
+    outline-offset: 3px;
+  }
+}
+
+/* Movimiento (ver src/components/Movimiento.astro). */
+
+/* Espera a Motion sin salto. Si no llegara a cargar, a los 800 ms se ve todo igualmente. */
+html[data-entrando] main {
+  animation: esperar-entrada 800ms step-end;
+}
+@keyframes esperar-entrada {
+  from {
+    opacity: 0.4;
+  }
+}
+
+/* USAL no contempla estos casos: el contenido tiene que verse siempre. */
+[data-sin-entrada] [data-usal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+@media print {
+  [data-usal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-usal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@layer components {
+  .ancho {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-8;
+  }
+  /* Todos los enlaces y acciones se ven como botones: relleno el principal, con borde el resto. */
+  .boton {
+    @apply border-primario bg-primario text-superficie hover:border-texto hover:bg-texto inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 px-5 py-1.5 text-center leading-tight font-bold;
+  }
+  .boton-borde {
+    @apply border-primario text-primario hover:bg-primario hover:text-superficie inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-2 px-4 py-1.5 text-center leading-tight font-bold;
+  }
+  .campo {
+    @apply bg-superficie border-secundario min-h-12 w-full rounded-lg border px-3 text-base;
+  }
+  /* Texto escrito en Markdown dentro de cada curso. */
+  .texto {
+    @apply max-w-[65ch] space-y-4;
+  }
+  .texto h2, .texto h3 { @apply pt-3 text-xl font-bold leading-tight; }
+  .texto ul { @apply list-disc space-y-1 pl-5; }
+  .texto ol { @apply list-decimal space-y-1 pl-5; }
+  .texto a { @apply text-primario underline underline-offset-4; }
+}

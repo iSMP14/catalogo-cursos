@@ -1,0 +1,46 @@
+---
+import Material from './Material.astro';
+import Nivel from './Nivel.astro';
+import { sesiones, type CursoDelCatalogo } from '../lib/cursos';
+
+type Props = CursoDelCatalogo;
+
+const { curso, href } = Astro.props;
+const { titulo, resumen, area, nivel, sesiones: total, drive, temario } = curso.data;
+---
+
+<li
+  class="group border-borde hover:bg-fondo has-focus-visible:outline-primario relative -outline-offset-3 has-focus-visible:outline-3 grid gap-x-10 gap-y-2 border-b px-4 py-5 first:rounded-t-xl last:rounded-b-xl last:border-b-0 md:px-6 md:py-6 md:grid-cols-[minmax(0,1fr)_8.5rem_11rem] md:items-start lg:grid-cols-[minmax(0,1fr)_8.5rem_11rem_auto]"
+  data-aparece
+  data-curso={curso.id}
+  data-area={area}
+  data-nivel={nivel}
+  data-material={drive ? 'si' : 'no'}
+  data-texto={[titulo, resumen, area, ...temario].join(' ')}
+>
+  <div>
+    <h3 class="text-xl leading-tight font-bold sm:text-2xl">
+      <a href={href} class="group-hover:text-primario outline-none after:absolute after:inset-0">{titulo}</a>
+    </h3>
+    <p class="text-secundario mt-1.5 max-w-[60ch]">
+      {resumen}
+    </p>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 md:contents">
+    <p class="contents md:flex md:flex-col md:gap-1.5">
+      <Nivel nivel={nivel} />
+      <span>{sesiones(total)}</span>
+    </p>
+    <p class="contents md:flex md:flex-col md:gap-1.5">
+      <span>{area}</span>
+      <Material disponible={!!drive} />
+    </p>
+  </div>
+  {/* El enlace del título ocupa toda la ficha; esto es su botón visible. */}
+  <span
+    aria-hidden="true"
+    class="boton-borde group-hover:bg-primario group-hover:text-superficie mt-2 md:col-span-full md:justify-self-start lg:col-span-1 lg:mt-0 lg:self-center"
+  >
+    Ver curso
+  </span>
+</li>

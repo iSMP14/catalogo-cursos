@@ -1,0 +1,24 @@
+node_modules/
+dist/
+.astro/
+.npm-cache/
+.wrangler/
+
+# Privado: nunca se publica
+.env*
+.dev.vars*
+*.pem
+*.key
+*.pfx
+*.p12
+*credential*
+*secret*
+cookies*
+*.log
+
+# Materiales: viven en Google Drive
+*.mp4
+*.pdf
+*.zip
+*.csv
+*.xlsx

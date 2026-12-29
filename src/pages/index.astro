@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import Estanteria from '../components/Estanteria.astro';
+import Filtros from '../components/Filtros.astro';
+import Fila from '../components/Fila.astro';
+import { obtenerCursos } from '../lib/cursos';
+import { sitio } from '../sitio';
+
+const cursos = await obtenerCursos();
+
+// Avisos al compilar: cosas que un alumno encontraría rotas.
+for (const { curso } of cursos) {
+  if (curso.data.drive?.includes('EJEMPLO'))
+    console.warn(`[aviso] ${curso.id}.md todavía tiene un enlace de ejemplo.`);
+}
+---
+
+<Base inicio>
+  <div class="md:overflow-clip">
+    <div
+      class="ancho grid gap-x-12 pt-7 pb-7 md:gap-y-10 md:pt-14 md:pb-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]"
+    >
+      <div class="lg:self-end lg:pb-14">
+        <h1 class="text-5xl leading-[0.98] font-extrabold tracking-tight sm:text-7xl">
+          {sitio.titular}
+        </h1>
+        <p class="text-secundario mt-5 max-w-[42ch] text-lg">{sitio.descripcion}</p>
+      </div>
+      <Estanteria cursos={cursos} />
+    </div>
+  </div>
+  <div class="bg-superficie border-borde border-y">
+    <div class="ancho py-4 sm:py-6"><Filtros cursos={cursos} /></div>
+  </div>
+  <section aria-labelledby="titulo-cursos" class="ancho pt-4 pb-16 sm:pt-8">
+    <div class="flex min-h-14 flex-wrap items-center gap-x-5">
+      <h2 id="titulo-cursos" class="sr-only">Cursos</h2>
+      <p id="cuenta" role="status" class="text-xl font-bold">
+        {cursos.length === 1 ? '1 curso' : `${cursos.length} cursos`}
+      </p>
+      <button
+        id="limpiar"
+        type="button"
+        hidden
+        class="boton-borde"
+      >
+        Quitar filtros
+      </button>
+    </div>
+    <ul id="lista" role="list" class="bg-superficie border-borde rounded-xl border">
+      {cursos.map((item) => <Fila {...item} />)}
+    </ul>
+    <p id="vacio" hidden class="py-12 text-lg">
+      Ningún curso coincide. Prueba con otra palabra o quita los filtros.
+    </p>
+  </section>
+</Base>

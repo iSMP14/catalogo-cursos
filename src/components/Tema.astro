@@ -1,0 +1,70 @@
+---
+/** Interruptor de modo oscuro. Sin JavaScript no aparece y manda el modo del dispositivo. */
+---
+
+<button
+  id="tema"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="Modo oscuro"
+  title="Modo oscuro"
+  hidden
+  class="group flex min-h-11 cursor-pointer items-center"
+>
+  <span
+    class="border-secundario group-aria-checked:border-primario group-aria-checked:bg-primario flex h-8 w-14 items-center rounded-full border-2 p-0.5"
+  >
+    <span
+      class="bg-secundario group-aria-checked:bg-superficie text-superficie group-aria-checked:text-primario flex size-6 items-center justify-center rounded-full group-aria-checked:translate-x-6 motion-safe:transition-transform"
+    >
+      <svg viewBox="0 0 24 24" class="size-4 group-aria-checked:hidden" aria-hidden="true">
+        <circle cx="12" cy="12" r="5" fill="currentColor"></circle>
+        <path
+          d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"></path>
+      </svg>
+      <svg viewBox="0 0 24 24" class="hidden size-4 group-aria-checked:block" aria-hidden="true">
+        <path fill="currentColor" d="M21 14.5A9.5 9.5 0 0 1 9.5 3a9.5 9.5 0 1 0 11.5 11.5z"></path>
+      </svg>
+    </span>
+  </span>
+</button>
+
+{/* En línea y justo tras el botón, para que aparezca ya en su posición. */}
+<script is:inline>
+  {
+    const raiz = document.documentElement;
+    const boton = document.querySelector('#tema');
+    const sistema = matchMedia('(prefers-color-scheme: dark)');
+
+    const mostrar = () => {
+      const oscuro = raiz.dataset.tema ? raiz.dataset.tema === 'oscuro' : sistema.matches;
+      boton.setAttribute('aria-checked', String(oscuro));
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        meta.content = oscuro ? '#1e293b' : '#ffffff';
+      }
+    };
+
+    boton.addEventListener('click', () => {
+      raiz.dataset.tema = boton.getAttribute('aria-checked') === 'true' ? 'claro' : 'oscuro';
+      try {
+        localStorage.setItem('tema', raiz.dataset.tema);
+      } catch {
+        // Almacenamiento bloqueado: el cambio vale solo para esta página.
+      }
+      mostrar();
+    });
+    sistema.addEventListener('change', mostrar);
+    // Al volver con Atrás, la página puede venir de memoria con el modo anterior.
+    addEventListener('pageshow', (evento) => {
+      if (evento.persisted) leerTema();
+      mostrar();
+    });
+
+    boton.hidden = false;
+    mostrar();
+  }
+</script>

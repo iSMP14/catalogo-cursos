@@ -1,0 +1,132 @@
+---
+import { NIVELES, type CursoDelCatalogo } from '../lib/cursos';
+
+interface Props {
+  cursos: CursoDelCatalogo[];
+}
+
+const datos = Astro.props.cursos.map(({ curso }) => curso.data);
+const contar = (campo: 'area' | 'nivel', valor: string) =>
+  datos.filter((d) => d[campo] === valor).length;
+const areas = [...new Set(datos.map((d) => d.area))].sort((a, b) => a.localeCompare(b, 'es'));
+const niveles = NIVELES.filter((nivel) => contar('nivel', nivel));
+---
+
+{/* Aparece solo si hay JavaScript; sin él, la lista completa sigue disponible. */}
+<form
+  id="filtros"
+  role="search"
+  aria-label="Filtrar cursos"
+  hidden
+  class="grid grid-cols-2 gap-x-4 gap-y-3 lg:grid-cols-[minmax(0,1fr)_13rem_13rem_auto] lg:items-end"
+>
+  <div class="col-span-2 lg:col-span-1">
+    <label for="q" class="mb-1 block font-semibold">Buscar por curso o tema</label>
+    <input id="q" name="q" type="search" autocomplete="off" class="campo" />
+  </div>
+  <div>
+    <label for="area" class="mb-1 block font-semibold">Área</label>
+    <select id="area" name="area" class="campo">
+      <option value="">Todas</option>
+      {areas.map((area) => <option value={area}>{`${area} (${contar('area', area)})`}</option>)}
+    </select>
+  </div>
+  <div>
+    <label for="nivel" class="mb-1 block font-semibold">Nivel</label>
+    <select id="nivel" name="nivel" class="campo">
+      <option value="">Todos</option>
+      {
+        niveles.map((nivel) => (
+          <option value={nivel}>{`${nivel} (${contar('nivel', nivel)})`}</option>
+        ))
+      }
+    </select>
+  </div>
+  <label class="col-span-2 flex min-h-12 lg:col-span-1 cursor-pointer items-center gap-3">
+    <input name="material" value="si" type="checkbox" class="accent-primario size-5" />
+    Con material disponible
+  </label>
+</form>
+
+<script>
+  const formulario = document.querySelector<HTMLFormElement>('#filtros')!;
+  const filas = [...document.querySelectorAll<HTMLElement>('[data-curso]')];
+  const cuenta = document.querySelector<HTMLElement>('#cuenta')!;
+  const lista = document.querySelector<HTMLElement>('#lista')!;
+  const vacio = document.querySelector<HTMLElement>('#vacio')!;
+  const limpiar = document.querySelector<HTMLButtonElement>('#limpiar')!;
+
+  // Sin tildes ni mayúsculas: "calculo" encuentra "Hojas de cálculo".
+  const normalizar = (texto: string) =>
+    texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const textos = new Map(filas.map((fila) => [fila, normalizar(fila.dataset.texto!)]));
+
+  /** Los filtros en uso, sin los campos vacíos. */
+  function leerFiltros() {
+    const filtros = new URLSearchParams();
+    for (const [campo, valor] of new FormData(formulario)) {
+      if (String(valor).trim()) filtros.set(campo, String(valor).trim());
+    }
+    return filtros;
+  }
+
+  function filtrar() {
+    const filtros = leerFiltros();
+    const palabras = normalizar(filtros.get('q') ?? '').split(/\s+/);
+    let visibles = 0;
+
+    for (const fila of filas) {
+      const coincide =
+        palabras.every((palabra) => textos.get(fila)!.includes(palabra)) &&
+        ['area', 'nivel', 'material'].every(
+          (campo) => !filtros.has(campo) || filtros.get(campo) === fila.dataset[campo],
+        );
+      fila.hidden = !coincide;
+      document
+        .querySelector(`[data-lomo="${CSS.escape(fila.dataset.curso!)}"]`)
+        ?.toggleAttribute('data-fuera', !coincide);
+      if (coincide) visibles++;
+    }
+
+    cuenta.textContent = filtros.size
+      ? `${visibles} de ${filas.length} cursos`
+      : `${filas.length} ${filas.length === 1 ? 'curso' : 'cursos'}`;
+    vacio.hidden = visibles > 0;
+    lista.hidden = visibles === 0;
+    limpiar.hidden = !filtros.size;
+
+    // La dirección guarda los filtros: se pueden compartir y no se pierden al volver.
+    const busqueda = filtros.size ? `?${filtros}` : '';
+    history.replaceState(null, '', location.pathname + busqueda);
+    sessionStorage.setItem('filtros', busqueda);
+  }
+
+  function restaurar() {
+    const filtros = new URLSearchParams(location.search);
+    for (const campo of ['q', 'area', 'nivel']) {
+      const control = formulario.elements.namedItem(campo) as HTMLInputElement | HTMLSelectElement;
+      control.value = filtros.get(campo) ?? '';
+      if (control.value === '' && control instanceof HTMLSelectElement) control.selectedIndex = 0;
+    }
+    (formulario.elements.namedItem('material') as HTMLInputElement).checked =
+      filtros.get('material') === 'si';
+    filtrar();
+  }
+
+  formulario.hidden = false;
+  // Al filtrar, los cursos salen al instante, sin la animación de entrada.
+  const sinEntrada = () => lista.setAttribute('data-sin-entrada', '');
+  formulario.addEventListener('input', () => {
+    sinEntrada();
+    filtrar();
+  });
+  formulario.addEventListener('submit', (evento) => evento.preventDefault());
+  limpiar.addEventListener('click', () => {
+    sinEntrada();
+    history.replaceState(null, '', location.pathname);
+    restaurar();
+    formulario.querySelector('input')!.focus();
+  });
+  // También se ejecuta al volver con el botón Atrás.
+  addEventListener('pageshow', restaurar);
+</script>

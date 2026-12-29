@@ -1,0 +1,118 @@
+---
+import '../styles/global.css';
+import fuente from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import Movimiento from '../components/Movimiento.astro';
+import Tema from '../components/Tema.astro';
+import { sitio } from '../sitio';
+import { ruta } from '../lib/cursos';
+
+interface Props {
+  titulo?: string;
+  descripcion?: string;
+  noindex?: boolean;
+  /** Marca "Cursos" como la página actual en la navegación. */
+  inicio?: boolean;
+}
+
+const { titulo, descripcion = sitio.descripcion, noindex = false, inicio = false } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} | ${sitio.nombre}` : `${sitio.nombre}: catálogo de cursos`;
+const absoluta = (camino: string) => Astro.site && new URL(camino, Astro.site).href;
+const canonica = absoluta(Astro.url.pathname);
+const imagen = absoluta(ruta('/og.png'));
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descripcion} />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e293b" />
+    <script is:inline>
+      // Antes de pintar la página, para que no parpadee en el modo equivocado.
+      function leerTema() {
+        try {
+          const tema = localStorage.getItem('tema');
+          if (tema === 'claro' || tema === 'oscuro') document.documentElement.dataset.tema = tema;
+        } catch {
+          // Almacenamiento bloqueado: se usa el modo del dispositivo.
+        }
+      }
+      leerTema();
+
+      // Marca la entrada solo al llegar por un enlace del propio sitio: ni en la primera
+      // carga, ni al recargar, ni con Atrás/Adelante, ni con movimiento reducido.
+      if (
+        document.referrer.startsWith(location.origin + '/') &&
+        performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        document.documentElement.dataset.entrando = '';
+      }
+    </script>
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonica && <link rel="canonical" href={canonica} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es" />
+    <meta property="og:site_name" content={sitio.nombre} />
+    <meta property="og:title" content={titulo ?? sitio.nombre} />
+    <meta property="og:description" content={descripcion} />
+    {canonica && <meta property="og:url" content={canonica} />}
+    {imagen && <meta property="og:image" content={imagen} />}
+    <meta name="twitter:card" content={imagen ? 'summary_large_image' : 'summary'} />
+    <link rel="preload" href={fuente} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href={ruta('/favicon.svg')} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#contenido"
+      class="bg-superficie text-primario sr-only z-50 px-4 py-3 font-bold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >Saltar al contenido</a
+    >
+    <header class="bg-superficie border-borde border-b">
+      <div class="ancho flex items-center justify-between gap-4 py-3">
+        <a href={ruta('/')} class="flex min-h-11 items-center gap-3 text-lg font-bold">
+          <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true">
+            <path fill="var(--color-primario)" d="M2 2h6v20H2z"></path>
+            <path fill="var(--color-acento)" d="M9 6h5v16H9z"></path>
+            <path fill="var(--color-texto)" d="M15 4h7v18h-7z"></path>
+          </svg>
+          {sitio.nombre}
+        </a>
+        <div class="flex items-center gap-3 sm:gap-5">
+          <nav aria-label="Principal">
+            <a
+              href={ruta('/')}
+              aria-current={inicio ? 'page' : undefined}
+              class="boton-borde aria-[current=page]:bg-primario aria-[current=page]:text-superficie px-3 sm:px-4"
+            >
+              Cursos
+            </a>
+          </nav>
+          <Tema />
+        </div>
+      </div>
+    </header>
+    <main id="contenido" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <footer class="bg-superficie border-borde text-secundario border-t">
+      <div class="ancho flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-8">
+        <p>{sitio.nombre}. Los materiales se abren en Google Drive.</p>
+        {
+          sitio.contacto && (
+            <a
+              href={`mailto:${sitio.contacto}`}
+              class="boton-borde max-w-full break-all"
+            >
+              {sitio.contacto}
+            </a>
+          )
+        }
+      </div>
+    </footer>
+    <Movimiento />
+  </body>
+</html>

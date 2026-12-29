@@ -1,0 +1,118 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import AccesoDrive from '../../components/AccesoDrive.astro';
+import Apoyo from '../../components/Apoyo.astro';
+import Material from '../../components/Material.astro';
+import Nivel from '../../components/Nivel.astro';
+import { obtenerCursos, ruta, sesiones } from '../../lib/cursos';
+
+export async function getStaticPaths() {
+  const cursos = await obtenerCursos();
+  return cursos.map(({ curso }, i) => ({
+    params: { id: curso.id },
+    props: { curso, siguiente: cursos.length > 1 ? cursos[(i + 1) % cursos.length] : undefined },
+  }));
+}
+
+const { curso, siguiente } = Astro.props;
+const { titulo, resumen, area, nivel, sesiones: total, drive, temario, requisitos, apoyo } = curso.data;
+const { Content } = await render(curso);
+---
+
+<Base titulo={titulo} descripcion={resumen}>
+  <article>
+    <header>
+      <div class="ancho pt-4 pb-2 sm:pb-0">
+        <a
+          id="volver"
+          href={ruta('/')}
+          class="boton-borde"
+        >
+          Volver al catálogo
+        </a>
+        <h1
+          class="mt-6 max-w-[20ch] text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-6xl"
+        >
+          {titulo}
+        </h1>
+        <p class="text-secundario mt-4 max-w-[55ch] text-lg">{resumen}</p>
+        <ul role="list" class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-2 font-semibold">
+          <li><Nivel nivel={nivel} /></li>
+          <li>{sesiones(total)}</li>
+          <li>{area}</li>
+          <li class="flex"><Material disponible={!!drive} /></li>
+        </ul>
+      </div>
+    </header>
+    <div class="ancho grid grid-cols-[minmax(0,1fr)] gap-10 py-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+      <div class="lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:self-start">
+        <AccesoDrive titulo={titulo} enlace={drive} />
+      </div>
+      <div class="min-w-0 space-y-12 lg:col-start-1 lg:row-start-1">
+        <section aria-labelledby="descripcion">
+          <h2 id="descripcion" class="mb-3 text-2xl font-bold">Sobre el curso</h2>
+          <div class="texto"><Content /></div>
+        </section>
+        <section aria-labelledby="temario">
+          <h2 id="temario" data-aparece class="mb-3 text-2xl font-bold">Temario</h2>
+          <ol class="bg-superficie border-borde marker:text-primario list-inside list-decimal rounded-xl border marker:font-bold">
+            {/* De cuatro en cuatro: así el último tema no espera más que el primero al bajar. */}
+            {
+              temario.map((tema, i) => (
+                <li
+                  data-aparece={`delay-${(i % 4) * 60}`}
+                  class="border-borde border-b px-4 py-3 last:border-b-0 sm:px-5"
+                >
+                  {tema}
+                </li>
+              ))
+            }
+          </ol>
+        </section>
+        {
+          requisitos.length > 0 && (
+            <section aria-labelledby="requisitos" data-aparece>
+              <h2 id="requisitos" class="mb-3 text-2xl font-bold">
+                Antes de empezar
+              </h2>
+              <ul class="list-disc space-y-1 pl-5">
+                {requisitos.map((requisito) => (
+                  <li>{requisito}</li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {apoyo.length > 0 && <Apoyo enlaces={apoyo} />}
+      </div>
+    </div>
+  </article>
+  {
+    siguiente && (
+      <section aria-labelledby="siguiente" class="bg-superficie border-borde border-t">
+        <div
+          data-aparece
+          class="ancho flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <h2 id="siguiente" class="text-secundario">
+              Siguiente curso
+            </h2>
+            <p class="text-2xl leading-tight font-bold">{siguiente.curso.data.titulo}</p>
+          </div>
+          <a href={siguiente.href} class="boton sm:shrink-0">
+            Ver curso
+            <span class="sr-only">: {siguiente.curso.data.titulo}</span>
+          </a>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<script>
+  // Vuelve al catálogo con los filtros que el alumno tenía puestos.
+  const volver = document.querySelector<HTMLAnchorElement>('#volver')!;
+  volver.search = sessionStorage.getItem('filtros') ?? '';
+</script>

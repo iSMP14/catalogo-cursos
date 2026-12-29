@@ -1,0 +1,30 @@
+---
+/** Botones de la portada: una tarjeta por curso, tan alta como sesiones tiene. */
+import type { CursoDelCatalogo } from '../lib/cursos';
+
+interface Props {
+  cursos: CursoDelCatalogo[];
+}
+
+const { cursos } = Astro.props;
+const maximo = Math.max(...cursos.map(({ curso }) => curso.data.sesiones));
+---
+
+{/* En móvil no aparece: la lista de cursos queda justo debajo y es más cómoda. */}
+<nav aria-label="Accesos directos a los cursos" class="hidden h-80 items-end gap-2 pb-10 md:flex lg:h-104 lg:pb-14">
+  {
+    cursos.slice(0, 12).map(({ curso, href, tono }) => (
+      <a
+        href={href}
+        data-lomo={curso.id}
+        class:list={[
+          'flex max-w-24 min-w-0 flex-1 rotate-180 items-center overflow-hidden rounded-lg pt-4 pb-3 transition-[translate] duration-200 [writing-mode:vertical-rl] focus-visible:-outline-offset-6 focus-visible:outline-current active:translate-y-0 data-fuera:border-0 data-fuera:bg-borde! data-fuera:text-secundario! motion-safe:hover:-translate-y-2',
+          tono,
+        ]}
+        style={`height: ${62 + (38 * curso.data.sesiones) / maximo}%`}
+      >
+        <span class="line-clamp-2 text-base leading-tight font-semibold">{curso.data.titulo}</span>
+      </a>
+    ))
+  }
+</nav>

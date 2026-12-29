@@ -1,0 +1,73 @@
+---
+import { sitio } from '../sitio';
+import { ruta } from '../lib/cursos';
+
+interface Props {
+  titulo: string;
+  enlace?: string;
+}
+
+const { titulo, enlace } = Astro.props;
+const asunto = encodeURIComponent(`Material del curso: ${titulo}`);
+---
+
+<section aria-labelledby="acceso" class="bg-superficie border-borde rounded-xl border p-5 sm:p-6">
+  <h2 id="acceso" class="text-2xl leading-tight font-bold">
+    {enlace ? 'Material del curso' : 'Material pendiente'}
+  </h2>
+  {
+    enlace ? (
+      <copiar-enlace class="mt-4 block space-y-3">
+        <a href={enlace} target="_blank" rel="noopener noreferrer" class="boton w-full">
+          Abrir en Google Drive
+          <span class="sr-only"> (se abre en una pestaña nueva)</span>
+        </a>
+        <button type="button" hidden class="boton-borde w-full">
+          Copiar enlace
+        </button>
+        <p role="status" class="font-semibold empty:hidden" />
+        <p>Si Drive te pide permiso, entra con la cuenta de Google autorizada para este curso.</p>
+        <p data-enlace class="text-secundario text-base break-all">
+          {enlace}
+        </p>
+      </copiar-enlace>
+    ) : (
+      <div class="mt-3 space-y-4">
+        <p>
+          La carpeta de este curso todavía no está habilitada. Cuando lo esté, el acceso aparecerá
+          aquí.
+        </p>
+        {sitio.contacto && (
+          <a href={`mailto:${sitio.contacto}?subject=${asunto}`} class="boton w-full">
+            Preguntar por este material
+          </a>
+        )}
+        <a href={ruta('/?material=si')} class="boton-borde w-full">
+          Ver cursos con material
+        </a>
+      </div>
+    )
+  }
+</section>
+
+<script>
+  class CopiarEnlace extends HTMLElement {
+    connectedCallback() {
+      const texto = this.querySelector('[data-enlace]')!;
+      const boton = this.querySelector('button')!;
+      const estado = this.querySelector('[role="status"]')!;
+
+      boton.hidden = false; // Sin JavaScript queda el enlace escrito, que se copia a mano.
+      boton.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(texto.textContent!.trim());
+          estado.textContent = 'Enlace copiado.';
+        } catch {
+          getSelection()!.selectAllChildren(texto);
+          estado.textContent = 'No se pudo copiar. El enlace está seleccionado: cópialo a mano.';
+        }
+      });
+    }
+  }
+  customElements.define('copiar-enlace', CopiarEnlace);
+</script>

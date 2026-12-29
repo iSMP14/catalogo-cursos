@@ -1,0 +1,52 @@
+---
+/**
+ * Todo el movimiento del sitio, una sola vez y para todas las páginas:
+ * - Motion: entrada de <main> al cambiar de página (solo opacidad).
+ * - USAL: entrada de los elementos con "data-aparece" al bajar por la página. El valor es
+ *   opcional y admite modificadores de USAL, por ejemplo data-aparece="delay-60".
+ *
+ * El HTML llega siempre visible. Si el JavaScript falla o el alumno pide
+ * movimiento reducido, no se oculta nada.
+ */
+---
+
+<script>
+  import { animate } from 'motion/mini';
+
+  const raiz = document.documentElement;
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // "entrando" lo pone Base.astro antes de pintar, solo al venir de otra página del sitio.
+  if ('entrando' in raiz.dataset) {
+    const main = document.querySelector('main')!;
+    animate(main, { opacity: [0.4, 1] }, { duration: 0.22, ease: 'easeOut' }).then(() => {
+      main.style.opacity = '';
+      delete raiz.dataset.entrando;
+    });
+  }
+
+  async function prepararScroll() {
+    const elementos = document.querySelectorAll<HTMLElement>('[data-aparece]');
+    if (reducido.matches || !elementos.length) return;
+
+    const { default: usal } = await import('usal');
+    usal({
+      once: true,
+      defaults: { duration: 600, easing: 'ease-out', threshold: 15 },
+    });
+
+    // El recorrido es un % de la altura. En móvil las fichas de curso son más altas, así que
+    // se parte de un valor menor y se amplía desde 768 px: unos 20 px en ambos casos.
+    const recorrido = matchMedia('(min-width: 48rem)').matches ? 15 : 8;
+
+    for (const elemento of elementos) {
+      // Lo que ya está en pantalla (o por encima) no se toca: ocultarlo haría un parpadeo.
+      if (elemento.getBoundingClientRect().top < innerHeight) continue;
+      elemento.dataset.usal = `fade-u-${recorrido} ${elemento.dataset.aparece}`;
+    }
+  }
+
+  // Tras "load" el navegador ya ha restaurado el scroll o saltado al ancla.
+  if (document.readyState === 'complete') prepararScroll();
+  else addEventListener('load', prepararScroll, { once: true });
+</script>

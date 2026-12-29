@@ -1,0 +1,24 @@
+---
+import { NIVELES } from '../lib/cursos';
+
+interface Props {
+  nivel: (typeof NIVELES)[number];
+}
+
+const { nivel } = Astro.props;
+const lleno = NIVELES.indexOf(nivel);
+---
+
+<span class="inline-flex items-center gap-2">
+  <span aria-hidden="true" class="flex items-end gap-0.5">
+    {
+      NIVELES.map((_, i) => (
+        <span
+          class:list={['w-1.5 border border-current', i <= lleno && 'bg-current']}
+          style={`height: ${6 + i * 4}px`}
+        />
+      ))
+    }
+  </span>
+  {nivel}
+</span>

@@ -1,0 +1,16 @@
+---
+interface Props {
+  disponible: boolean;
+}
+
+const { disponible } = Astro.props;
+---
+
+<span
+  class:list={[
+    'w-fit rounded-full border px-3 py-0.5 text-[0.9375rem] font-semibold',
+    disponible ? 'bg-acento border-acento text-sobre-acento' : 'border-secundario text-secundario',
+  ]}
+>
+  {disponible ? 'Material disponible' : 'Material pendiente'}
+</span>

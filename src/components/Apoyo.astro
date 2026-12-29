@@ -1,0 +1,36 @@
+---
+/** Enlaces de consulta del curso, agrupados y con aspecto de botón. */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  enlaces: CollectionEntry<'cursos'>['data']['apoyo'];
+}
+
+const { enlaces } = Astro.props;
+const grupos = [...new Set(enlaces.map(({ grupo }) => grupo))];
+---
+
+<section aria-labelledby="apoyo">
+  <h2 id="apoyo" data-aparece class="mb-3 text-2xl font-bold">Material de apoyo</h2>
+  <div class="space-y-6">
+    {
+      grupos.map((grupo) => (
+        <div data-aparece>
+          <h3 class="text-secundario mb-2 font-semibold">{grupo}</h3>
+          <ul role="list" class="grid gap-2 sm:grid-cols-2">
+            {enlaces
+              .filter((enlace) => enlace.grupo === grupo)
+              .map(({ titulo, url }) => (
+                <li class="flex">
+                  <a href={url} target="_blank" rel="noopener noreferrer" class="boton-borde w-full">
+                    {titulo}
+                    <span class="sr-only"> (se abre en una pestaña nueva)</span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
