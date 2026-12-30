@@ -15,10 +15,9 @@ npm run preview   # muestra localmente lo compilado
 
 ## Publicar
 
-Cada `git push` a `main` actualiza las dos webs:
+La web está en Vercel, conectado a este repositorio: cada `git push` a `main` la compila y la publica. El dominio, el DNS y la red se administran en Cloudflare.
 
-- **GitHub Pages:** lo hace `.github/workflows/pages.yml`, que calcula la dirección por su cuenta.
-- **Cloudflare:** compila con `npm run build` y publica `dist/` según `wrangler.jsonc`. La dirección pública se indica en la variable de compilación `SITIO_URL`.
+La dirección pública está en `url`, dentro de `src/sitio.ts`. Para compilar con otra sin editar el archivo, usa la variable `SITIO_URL`.
 
 El repositorio es público: no guardes en él contraseñas, claves, correos de alumnos ni materiales. `.gitignore` excluye los archivos privados más habituales, pero no sustituye revisar qué se sube.
 
@@ -54,4 +53,4 @@ Está reunido en `src/components/Movimiento.astro`. Motion hace la entrada de ca
 
 ## Nombre, textos y contacto
 
-Están en `src/sitio.ts`. Las direcciones canónicas y la imagen que aparece al compartir (`public/og.png`) usan `SITIO_URL`; sin esa variable, se usa `url`. Si completas `contacto`, los cursos sin material muestran un botón para preguntar por correo.
+Están en `src/sitio.ts`. Las direcciones canónicas y la imagen que aparece al compartir (`public/og.png`) usan `url`. Si completas `contacto`, los cursos sin material muestran un botón para preguntar por correo.

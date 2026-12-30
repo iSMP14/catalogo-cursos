@@ -5,11 +5,8 @@ export const sitio = {
   descripcion:
     'Revisa el temario de cada curso y abre sus materiales directamente en Google Drive.',
 
-  /**
-   * Dirección pública. Vacía hasta que publiques.
-   * Ejemplos: 'https://micatalogo.com' o 'https://usuario.github.io/catalogo'
-   */
-  url: '',
+  /** Dirección pública. Si cambia el dominio, actualízala aquí. */
+  url: 'https://nelumbo.me',
 
   /** Correo para preguntar por un material pendiente. Vacío = no se muestra. */
   contacto: '',
