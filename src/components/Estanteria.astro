@@ -7,23 +7,28 @@ interface Props {
 }
 
 const { cursos } = Astro.props;
+/** "AZ-104: Microsoft Azure Administrator" → "AZ-104". Sin código, el título completo. */
+const codigo = (titulo: string) => titulo.split(':')[0];
 const maximo = Math.max(...cursos.map(({ curso }) => curso.data.sesiones));
 ---
 
 {/* En móvil no aparece: la lista de cursos queda justo debajo y es más cómoda. */}
-<nav aria-label="Accesos directos a los cursos" class="hidden h-80 items-end gap-2 pb-10 md:flex lg:h-104 lg:pb-14">
+<nav aria-label="Accesos directos a los cursos" class="hidden h-80 items-end gap-2 md:flex lg:h-104">
   {
+    // Bajan 8 px más allá del borde (la portada los recorta): al elevarse no se separan de la base.
     cursos.slice(0, 12).map(({ curso, href, tono }) => (
       <a
         href={href}
+        aria-label={curso.data.titulo}
+        title={curso.data.titulo}
         data-lomo={curso.id}
         class:list={[
-          'flex max-w-24 min-w-0 flex-1 rotate-180 items-center overflow-hidden rounded-lg pt-4 pb-3 transition-[translate] duration-200 [writing-mode:vertical-rl] focus-visible:-outline-offset-6 focus-visible:outline-current active:translate-y-0 data-fuera:border-0 data-fuera:bg-borde! data-fuera:text-secundario! motion-safe:hover:-translate-y-2',
+          '-mb-2 flex max-w-24 min-w-0 flex-1 rotate-180 items-center overflow-hidden rounded-b-lg pt-7 pb-4 transition-[translate] duration-200 [writing-mode:vertical-rl] focus-visible:-translate-y-2 focus-visible:-outline-offset-6 focus-visible:outline-current active:translate-y-0 data-fuera:border-0 data-fuera:bg-borde! data-fuera:text-secundario! motion-safe:hover:-translate-y-2',
           tono,
         ]}
         style={`height: ${62 + (38 * curso.data.sesiones) / maximo}%`}
       >
-        <span class="line-clamp-2 text-base leading-tight font-semibold">{curso.data.titulo}</span>
+        <span class="truncate text-xl leading-none font-bold">{codigo(curso.data.titulo)}</span>
       </a>
     ))
   }

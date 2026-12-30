@@ -27,9 +27,6 @@ const asunto = encodeURIComponent(`Material del curso: ${titulo}`);
         </button>
         <p role="status" class="font-semibold empty:hidden" />
         <p>Si Drive te pide permiso, entra con la cuenta de Google autorizada para este curso.</p>
-        <p data-enlace class="text-secundario text-base break-all">
-          {enlace}
-        </p>
       </copiar-enlace>
     ) : (
       <div class="mt-3 space-y-4">
@@ -53,18 +50,17 @@ const asunto = encodeURIComponent(`Material del curso: ${titulo}`);
 <script>
   class CopiarEnlace extends HTMLElement {
     connectedCallback() {
-      const texto = this.querySelector('[data-enlace]')!;
+      const enlace = this.querySelector('a')!.href;
       const boton = this.querySelector('button')!;
       const estado = this.querySelector('[role="status"]')!;
 
-      boton.hidden = false; // Sin JavaScript queda el enlace escrito, que se copia a mano.
+      boton.hidden = false; // Sin JavaScript queda solo el botón de abrir.
       boton.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(texto.textContent!.trim());
+          await navigator.clipboard.writeText(enlace);
           estado.textContent = 'Enlace copiado.';
         } catch {
-          getSelection()!.selectAllChildren(texto);
-          estado.textContent = 'No se pudo copiar. El enlace está seleccionado: cópialo a mano.';
+          estado.textContent = 'No se pudo copiar. Abre la carpeta y copia la dirección desde el navegador.';
         }
       });
     }
